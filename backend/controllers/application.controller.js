@@ -2,10 +2,10 @@ import { Application } from "../models/application.model.js";
 
 export async function createApplication(req, res) {
     try {
-        const { company, role, status, link, notes } = req.body || {};
+        const { company, role, status, link, notes, location, salary } = req.body || {};
         const ownerId = req.userId;
 
-        if (!company || !role || !status || !link || !notes) {
+        if (!company || !role || !status || !link || !notes || !location) {
             return res.status(400).json({ message: 'Please fill out all fields' });
         };
 
@@ -15,7 +15,10 @@ export async function createApplication(req, res) {
             role,
             status,
             link,
-            notes
+            notes,
+            location,
+            salary
+
         });
 
         return res.status(201).json({
@@ -24,6 +27,7 @@ export async function createApplication(req, res) {
             company: newApplication.company,
             role: newApplication.role,
             status: newApplication.status,
+            salary: newApplication.salary
         });
 
     } catch (error) {
@@ -77,10 +81,10 @@ export async function getApplicationById(req, res) {
 export async function updateApplication(req, res) {
     try {
         const applicationId = req.params.id;
-        const { company, role, status, appliedDate, link, notes } = req.body;
+        const { company, role, status, appliedDate, link, notes, location, salary } = req.body;
 
         const updatedPayload = {
-            company, role, status, appliedDate, link, notes
+            company, role, status, appliedDate, link, notes, location,salary
         }
 
         const application = await Application.findOneAndUpdate(

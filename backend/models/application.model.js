@@ -33,6 +33,13 @@ const applicationSchema = new mongoose.Schema({
     notes: {
         type: String,
         required: true,
+    },
+    location:{
+        type: String,
+        required: true,
+    },
+    salary:{
+        type: String
     }
 
 }, { timestamps: true })
