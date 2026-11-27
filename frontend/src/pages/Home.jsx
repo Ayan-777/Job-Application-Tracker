@@ -1,5 +1,5 @@
 import api from "../api.js";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Home() {
@@ -7,20 +7,29 @@ export default function Home() {
   const token = localStorage.getItem("token");
 
   const [applications, setApplications] = useState([]);
-
+  const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({
+    company: "",
+    role: "",
+    status: "Applied",
+    link: "",
+    notes: "",
+    location: "",
+    salary: "",
+  });
 
   useEffect(() => {
-    const fetchApplications = async() => {
+    const fetchApplications = async () => {
       try {
-        const res = await api.get('/applications');
-        setApplications(res.data.applications)
+        const res = await api.get("/applications");
+        setApplications(res.data.applications);
       } catch (err) {
-        console.error('Failed to fetch applications:', err)
+        console.error("Failed to fetch applications:", err);
       }
     };
 
-    fetchApplications()
-  },[])
+    fetchApplications();
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -28,9 +37,33 @@ export default function Home() {
     }
   }, [navigate, token]);
 
-  function handleLogout(){
-    localStorage.removeItem('token')
-    navigate('/login')
+  function handleLogout() {
+    localStorage.removeItem("token");
+    navigate("/login");
+  }
+
+  function handleChange(e) {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  }
+
+  async function handleAddSubmit(e) {
+    e.preventDefault();
+    try {
+      const result = await api.post("/applications", formData);
+      setApplications([result.data.application, ...applications]);
+      setFormData({
+        company: "",
+        role: "",
+        status: "Applied",
+        link: "",
+        notes: "",
+        location: "",
+        salary: "",
+      });
+      setShowForm(false);
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   return (
@@ -38,6 +71,102 @@ export default function Home() {
       <h1>Home Page</h1>
       <h4>Welcome! You are on the home page</h4>
       <button onClick={handleLogout}>Logout</button>
+      <button onClick={() => setShowForm(true)}>Add application +</button>
+
+      {showForm && (
+        <form onSubmit={handleAddSubmit}>
+          <button onClick={() => setShowForm(false)} type="button">
+            Cancel
+          </button>
+          <div>
+            <label htmlFor="company">Company</label>
+            <input
+              id="company"
+              type="text"
+              name="company"
+              value={formData.company}
+              onChange={handleChange}
+              placeholder="Write Your Company Name"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="role">Role </label>
+            <input
+              id="role"
+              type="text"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              placeholder="Write Your Role"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="status">Status</label>
+            <select
+              name="status"
+              id="status"
+              value={formData.status}
+              onChange={handleChange}
+            >
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="link">Job Link</label>
+            <input
+              id="link"
+              type="url"
+              name="link"
+              value={formData.link}
+              onChange={handleChange}
+              placeholder="https://..."
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="notes">Notes</label>
+            <textarea
+              id="notes"
+              type="text"
+              name="notes"
+              value={formData.notes}
+              onChange={handleChange}
+              rows={3}
+              placeholder="Referral details, tech stack, interview dates..."
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="location">Location</label>
+            <input
+              id="location"
+              type="text"
+              name="location"
+              value={formData.location}
+              onChange={handleChange}
+              placeholder="e.g., Bengaluru / Remote"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="salary">Salary</label>
+            <input
+              id="salary"
+              type="text"
+              name="salary"
+              value={formData.salary}
+              onChange={handleChange}
+              placeholder="e.g., ₹18 LPA"
+            />
+          </div>
+          <button type="submit">Save Application</button>
+        </form>
+      )}
 
       <table className="applications-table">
         <thead>
