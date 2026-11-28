@@ -1,4 +1,6 @@
 import api from "../api.js";
+import editbtn from "../assets/edit-button.svg";
+import deletebtn from "../assets/delete-button.svg"
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -7,6 +9,7 @@ export default function Home() {
   const token = localStorage.getItem("token");
 
   const [applications, setApplications] = useState([]);
+  const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     company: "",
@@ -48,6 +51,7 @@ export default function Home() {
 
   async function handleAddSubmit(e) {
     e.preventDefault();
+    setError("")
     try {
       const result = await api.post("/applications", formData);
       setApplications([result.data.application, ...applications]);
@@ -61,8 +65,9 @@ export default function Home() {
         salary: "",
       });
       setShowForm(false);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.message || "Something went wrong. Please try again.")
     }
   }
 
@@ -73,6 +78,7 @@ export default function Home() {
       <button onClick={handleLogout}>Logout</button>
       <button onClick={() => setShowForm(true)}>Add application +</button>
 
+      {error && <p className="error-message">{error}</p>}
       {showForm && (
         <form onSubmit={handleAddSubmit}>
           <button onClick={() => setShowForm(false)} type="button">
@@ -178,6 +184,7 @@ export default function Home() {
             <th>Salary</th>
             <th>Status</th>
             <th>Link</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -191,8 +198,18 @@ export default function Home() {
               <td>{app.status}</td>
               <td>
                 <a href={app.link} target="_blank" rel="noreferrer">
-                  Open
+                  Open Link
                 </a>
+              </td>
+              <td>
+                <button type="button" title="Edit"> 
+                <img src={editbtn} alt="Edit" width="18"/>
+                </button>
+              </td>
+              <td>
+                <button type="button" title="delete">
+                  <img src={deletebtn} alt="delete" width="18"/>
+                </button>
               </td>
             </tr>
           ))}
