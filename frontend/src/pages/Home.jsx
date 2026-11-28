@@ -1,6 +1,6 @@
 import api from "../api.js";
 import editbtn from "../assets/edit-button.svg";
-import deletebtn from "../assets/delete-button.svg"
+import deletebtn from "../assets/delete-button.svg";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -51,7 +51,7 @@ export default function Home() {
 
   async function handleAddSubmit(e) {
     e.preventDefault();
-    setError("")
+    setError("");
     try {
       const result = await api.post("/applications", formData);
       setApplications([result.data.application, ...applications]);
@@ -67,7 +67,25 @@ export default function Home() {
       setShowForm(false);
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Something went wrong. Please try again.")
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm("Delete this application?")) {
+      return;
+    }
+    try {
+      await api.delete(`/applications/${id}`);
+      setApplications(applications.filter((app) => app._id !== id));
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
     }
   }
 
@@ -202,13 +220,17 @@ export default function Home() {
                 </a>
               </td>
               <td>
-                <button type="button" title="Edit"> 
-                <img src={editbtn} alt="Edit" width="18"/>
+                <button type="button" title="Edit">
+                  <img src={editbtn} alt="Edit" width="18" />
                 </button>
               </td>
               <td>
-                <button type="button" title="delete">
-                  <img src={deletebtn} alt="delete" width="18"/>
+                <button
+                  onClick={() => handleDelete(app._id)}
+                  type="button"
+                  title="Delete"
+                >
+                  <img src={deletebtn} alt="Delete" width="18" />
                 </button>
               </td>
             </tr>
