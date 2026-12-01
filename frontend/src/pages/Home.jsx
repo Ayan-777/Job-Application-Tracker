@@ -11,6 +11,7 @@ export default function Home() {
   const [applications, setApplications] = useState([]);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
     company: "",
     role: "",
@@ -49,21 +50,37 @@ export default function Home() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
+  function resetForm() {
+    setFormData({
+      company: "",
+      role: "",
+      status: "Applied",
+      link: "",
+      notes: "",
+      location: "",
+      salary: "",
+    });
+  }
+
   async function handleAddSubmit(e) {
     e.preventDefault();
     setError("");
     try {
-      const result = await api.post("/applications", formData);
-      setApplications([result.data.application, ...applications]);
-      setFormData({
-        company: "",
-        role: "",
-        status: "Applied",
-        link: "",
-        notes: "",
-        location: "",
-        salary: "",
-      });
+      if (editingId) {
+        const res = await api.put(`/applications/${editingId}`, formData);
+
+        setApplications((prev) =>
+          prev.map((item) =>
+            item._id === editingId ? res.data.application : item,
+          ),
+        );
+
+        setEditingId(null);
+      } else {
+        const result = await api.post("/applications", formData);
+        setApplications([result.data.application, ...applications]);
+      }
+      resetForm();
       setShowForm(false);
     } catch (err) {
       console.error(err);
@@ -89,17 +106,46 @@ export default function Home() {
     }
   }
 
+  function handleEditClick(app) {
+    setFormData({
+      company: app.company,
+      role: app.role,
+      status: app.status,
+      link: app.link,
+      notes: app.notes,
+      location: app.location,
+      salary: app.salary,
+    });
+    setEditingId(app._id);
+    setShowForm(true);
+  }
+
   return (
     <div className="home-container">
       <h1>Home Page</h1>
       <h4>Welcome! You are on the home page</h4>
       <button onClick={handleLogout}>Logout</button>
-      <button onClick={() => setShowForm(true)}>Add application +</button>
+      <button
+        onClick={() => {
+          resetForm();
+          setShowForm(true);
+          setEditingId(null);
+        }}
+      >
+        Add application +
+      </button>
 
       {error && <p className="error-message">{error}</p>}
       {showForm && (
         <form onSubmit={handleAddSubmit}>
-          <button onClick={() => setShowForm(false)} type="button">
+          <button
+            onClick={() => {
+              resetForm();
+              setShowForm(false);
+              setEditingId(null);
+            }}
+            type="button"
+          >
             Cancel
           </button>
           <div>
@@ -220,7 +266,11 @@ export default function Home() {
                 </a>
               </td>
               <td>
-                <button type="button" title="Edit">
+                <button
+                  onClick={() => handleEditClick(app)}
+                  type="button"
+                  title="Edit"
+                >
                   <img src={editbtn} alt="Edit" width="18" />
                 </button>
               </td>
