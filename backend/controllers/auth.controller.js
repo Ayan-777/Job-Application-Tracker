@@ -100,3 +100,24 @@ export async function login(req, res) {
 
 
 }
+
+export async function updateResume(req, res) {
+    try {
+        const resumeUrl = req.body.resumeUrl;
+
+        const updatedUser = await User.findByIdAndUpdate(req.userId, { resumeUrl }, { returnDocument: 'after' })
+
+        if (!updatedUser) {
+            return res.status(404).json({ message: "User not found"});
+        }
+
+        return res.status(200).json({
+            message:"success",
+            resumeUrl: updatedUser.resumeUrl,
+        })
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Internal Server Error'})
+    }
+
+}
