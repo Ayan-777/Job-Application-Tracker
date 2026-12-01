@@ -8,11 +8,11 @@ const userSchema = new mongoose.Schema({
         trim: true,
     },
 
-    email:{
+    email: {
         type: String,
         required: [true, 'Email is required'],
         lowercase: true,
-        unique: true, 
+        unique: true,
         trim: true,
         match: [/\S+@\S+\.\S+/, 'Please provide a valid email address']
     },
@@ -22,8 +22,13 @@ const userSchema = new mongoose.Schema({
         minlength: [6, "Password must be at least 6 characters long"],
         required: [true, 'Password is required'],
         select: false,
+    },
+
+    resumeUrl: {
+        type: String,
+        trim: true
     }
 
-},{timestamps: true});
+}, { timestamps: true });
 
 export const User = mongoose.model('User', userSchema);
