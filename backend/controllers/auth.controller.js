@@ -108,16 +108,38 @@ export async function updateResume(req, res) {
         const updatedUser = await User.findByIdAndUpdate(req.userId, { resumeUrl }, { returnDocument: 'after' })
 
         if (!updatedUser) {
-            return res.status(404).json({ message: "User not found"});
+            return res.status(404).json({ message: "User not found" });
         }
 
         return res.status(200).json({
-            message:"success",
+            message: "success",
             resumeUrl: updatedUser.resumeUrl,
         })
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ message: 'Internal Server Error'})
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 
+}
+
+export async function getMe(req, res) {
+    try {
+        
+        const user = await User.findById(req.userId);
+        
+
+        if (!user) {
+            return res.status(404).json({ message: "User Not Found!" });
+        }
+        const resumeLink = user.resumeUrl || "";
+
+        return res.status(200).json({
+            message: 'success',
+            id: user._id,
+            resumeLink
+        })
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Internal Server Error' })
+    }
 }
