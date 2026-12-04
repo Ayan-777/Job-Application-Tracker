@@ -9,9 +9,11 @@ export default function Home() {
   const token = localStorage.getItem("token");
 
   const [applications, setApplications] = useState([]);
-  const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [showResume, setShowResume] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
+  const [resumeUrl, setResumeUrl] = useState("");
   const [formData, setFormData] = useState({
     company: "",
     role: "",
@@ -40,6 +42,18 @@ export default function Home() {
       navigate("/login");
     }
   }, [navigate, token]);
+
+  useEffect(() => {
+    async function fetchResume() {
+      try {
+        const res = await api.get("/auth/me");
+        setResumeUrl(res.data.resumeLink || "");
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    fetchResume();
+  }, []);
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -120,11 +134,36 @@ export default function Home() {
     setShowForm(true);
   }
 
+  function handleOpenResume() {
+    if (resumeUrl) {
+      window.open(resumeUrl, "_blank");
+    }
+  }
+
+  async function handleSaveResume() {
+    try {
+      await api.put("/auth/resume", { resumeUrl });
+      setShowResume(false);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
+    }
+  }
+
   return (
     <div className="home-container">
       <h1>Home Page</h1>
       <h4>Welcome! You are on the home page</h4>
       <button onClick={handleLogout}>Logout</button>
+      <button
+        onClick={() => {
+          setShowResume(true);
+        }}
+      >
+        Resume ➔
+      </button>
       <button
         onClick={() => {
           resetForm();
@@ -136,6 +175,8 @@ export default function Home() {
       </button>
 
       {error && <p className="error-message">{error}</p>}
+
+      {/*Form Render */}
       {showForm && (
         <form onSubmit={handleAddSubmit}>
           <button
@@ -236,6 +277,27 @@ export default function Home() {
           </div>
           <button type="submit">Save Application</button>
         </form>
+      )}
+
+      {/* Resume Render */}
+      {showResume && (
+        <div>
+          <input
+            id="resumeUrl"
+            type="text"
+            name="resumeUrl"
+            value={resumeUrl}
+            onChange={(e) => setResumeUrl(e.target.value)}
+          />
+
+          <button className="open-btn" onClick={handleOpenResume}>Open ➔</button>
+          <div>
+            <button className="close-btn" onClick={() => setShowResume(false)}>
+              Close
+            </button>
+            <button className="save-btn" onClick={handleSaveResume}>Save</button>
+          </div>
+        </div>
       )}
 
       <table className="applications-table">
