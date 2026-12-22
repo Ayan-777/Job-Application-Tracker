@@ -1,6 +1,6 @@
 import { useState } from "react";
 import api from "../api.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,Link } from "react-router-dom";
 
 export default function Login() {
 
@@ -70,6 +70,7 @@ export default function Login() {
              <button type="submit" disabled={isLoading} >
                 {isLoading? "Logging in..." : "Login"}
              </button>
+             <Link to="/register">Create account</Link>
         </form>
     </div>
   )
