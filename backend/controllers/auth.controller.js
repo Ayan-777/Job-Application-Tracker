@@ -1,6 +1,7 @@
 import { User } from "../models/user.model.js";
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 
 export async function register(req, res) {
     try {
@@ -124,9 +125,9 @@ export async function updateResume(req, res) {
 
 export async function getMe(req, res) {
     try {
-        
+
         const user = await User.findById(req.userId);
-        
+
 
         if (!user) {
             return res.status(404).json({ message: "User Not Found!" });
@@ -141,5 +142,39 @@ export async function getMe(req, res) {
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
+export async function forgotPassword(req, res) {
+    try {
+        const { email } = req.body;
+        
+        if (!email){
+            return res.status(400).json({ message: "Please provide your email"})
+        }
+
+        const normalizeEmail = email.trim().toLowerCase();
+        const findUser = await User.findOne({ email: normalizeEmail });
+
+        const successMessage = "If an account with that email exists, a reset link has been sent";
+
+        if (!findUser) {
+            return res.status(200).json({ message: successMessage })
+        }
+
+        const token = crypto.randomBytes(32).toString('hex');
+        const hashedToken = crypto.createHash('sha256').update(token).digest('hex')
+
+        findUser.resetPasswordToken = hashedToken;
+        findUser.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+
+        
+        await findUser.save();
+        console.log(token);
+
+        return res.status(200).json({ message: successMessage });
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({ message: "Something went wrong. Please try again later." });
     }
 }
